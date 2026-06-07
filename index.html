@@ -1,0 +1,1662 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="A cinematic single-screen creator landing page with a tactile music-video intro and real audio."
+    />
+    <title>NMK_Hungary</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://assets.mixkit.co" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Outfit:wght@400;600;700;900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: dark;
+        --ink: #080907;
+        --ink-soft: #11120e;
+        --paper: #f2eadb;
+        --paper-muted: rgba(242, 234, 219, 0.68);
+        --paper-faint: rgba(242, 234, 219, 0.14);
+        --accent: #c7d15a;
+        --accent-dark: #727b36;
+        --progress: 0;
+        --progress-frac: 0;
+      }
+
+      * {
+        box-sizing: border-box;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      html,
+      body {
+        min-height: 100%;
+      }
+
+      body {
+        margin: 0;
+        overflow: hidden;
+        background: var(--ink);
+        color: var(--paper);
+        font-family: "Outfit", "Arial Narrow", system-ui, sans-serif;
+        text-rendering: geometricPrecision;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      body::after {
+        position: fixed;
+        inset: 0;
+        z-index: 30;
+        pointer-events: none;
+        content: "";
+        opacity: 0.15;
+        mix-blend-mode: overlay;
+        background-image:
+          repeating-linear-gradient(
+            0deg,
+            rgba(255, 255, 255, 0.04) 0,
+            rgba(255, 255, 255, 0.04) 1px,
+            transparent 1px,
+            transparent 4px
+          ),
+          url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.45'/%3E%3C/svg%3E");
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      button {
+        padding: 0;
+        color: inherit;
+        font: inherit;
+        background: none;
+        border: 0;
+      }
+
+      .site-stage {
+        position: relative;
+        min-height: 100dvh;
+        overflow: hidden;
+        isolation: isolate;
+        background:
+          linear-gradient(90deg, rgba(8, 9, 7, 0.86), rgba(8, 9, 7, 0.18) 44%, rgba(8, 9, 7, 0.78)),
+          var(--ink);
+      }
+
+      .video-fallback,
+      .video-shell {
+        position: absolute;
+        inset: -5dvh -5vw;
+      }
+
+      .video-fallback {
+        z-index: -2;
+        background:
+          repeating-linear-gradient(
+            105deg,
+            rgba(242, 234, 219, 0.04) 0,
+            rgba(242, 234, 219, 0.04) 2px,
+            transparent 2px,
+            transparent 18px
+          ),
+          linear-gradient(130deg, #171711 0%, #0b0c09 48%, #202117 100%);
+      }
+
+      .video-shell {
+        z-index: -1;
+        opacity: 0;
+        filter: saturate(0.82) contrast(1.2) brightness(0.72);
+        transform: translate3d(-2.8%, -1%, 0) scale(1.28) rotate(-0.5deg);
+        transform-origin: center;
+        transition:
+          opacity 1100ms cubic-bezier(0.16, 1, 0.3, 1),
+          filter 1100ms cubic-bezier(0.16, 1, 0.3, 1),
+          transform 1550ms cubic-bezier(0.16, 1, 0.3, 1);
+        will-change: transform, opacity;
+      }
+
+      .is-live .video-shell {
+        opacity: 0.96;
+        filter: saturate(0.92) contrast(1.12) brightness(0.72);
+        transform: translate3d(0, 0, 0) scale(1.1) rotate(0deg);
+        animation: camera-drift 16s ease-in-out 900ms infinite alternate;
+      }
+
+      .background-video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0.98;
+      }
+
+      .site-stage::before,
+      .site-stage::after {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        content: "";
+      }
+
+      .site-stage::before {
+        z-index: 1;
+        background:
+          linear-gradient(111deg, transparent 0%, transparent 43%, rgba(199, 209, 90, 0.08) 43.5%, transparent 57%),
+          linear-gradient(180deg, rgba(8, 9, 7, 0.22) 0%, rgba(8, 9, 7, 0.06) 42%, rgba(8, 9, 7, 0.78) 100%),
+          linear-gradient(90deg, rgba(8, 9, 7, 0.82) 0%, transparent 48%, rgba(8, 9, 7, 0.66) 100%);
+      }
+
+      .site-stage::after {
+        z-index: 2;
+        opacity: 0;
+        background:
+          linear-gradient(90deg, transparent 0 18%, rgba(242, 234, 219, 0.18) 18.2% 18.45%, transparent 18.7% 100%),
+          repeating-linear-gradient(90deg, transparent 0 12vw, rgba(242, 234, 219, 0.035) 12vw calc(12vw + 1px));
+        transform: translate3d(-10%, 0, 0);
+      }
+
+      .is-live .site-stage::after {
+        animation: frame-scan 2600ms steps(7, end) 680ms both;
+      }
+
+      .hero {
+        position: relative;
+        z-index: 3;
+        display: grid;
+        grid-template-columns: minmax(1rem, 0.34fr) minmax(18rem, 1.2fr) minmax(9rem, 0.46fr);
+        align-items: center;
+        min-height: 100dvh;
+        padding: clamp(1rem, 4vw, 3.5rem);
+      }
+
+      .timecode {
+        position: absolute;
+        top: clamp(1rem, 4vw, 3.5rem);
+        left: clamp(1rem, 4vw, 3.5rem);
+        display: inline-grid;
+        grid-auto-flow: column;
+        gap: 0.72rem;
+        align-items: center;
+        color: var(--paper-muted);
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: clamp(0.62rem, 1vw, 0.78rem);
+        letter-spacing: 0;
+        text-transform: uppercase;
+        opacity: 0;
+        transform: translate3d(0, -0.8rem, 0);
+      }
+
+      .timecode::before {
+        width: 0.56rem;
+        height: 0.56rem;
+        content: "";
+        background: var(--accent);
+        clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+        animation: pulse-diamond 1600ms ease-in-out infinite;
+      }
+
+      .is-live .timecode {
+        animation: settle-in 760ms cubic-bezier(0.16, 1, 0.3, 1) 820ms both;
+      }
+
+      .hero-copy {
+        grid-column: 1 / 3;
+        width: min(64rem, calc(100vw - 8rem));
+        max-width: 100%;
+        margin-top: -4dvh;
+        padding-left: clamp(2rem, 17vw, 12.5rem);
+        opacity: 0;
+        transform: translate3d(-5vw, 1rem, 0) scale(0.97);
+        transform-origin: left center;
+      }
+
+      .is-live .hero-copy {
+        animation: hero-arrive 1150ms cubic-bezier(0.16, 1, 0.3, 1) 530ms both;
+      }
+
+      .kicker {
+        display: grid;
+        grid-template-columns: auto minmax(3rem, 8rem);
+        gap: 0.9rem;
+        align-items: center;
+        width: max-content;
+        max-width: 100%;
+        margin-bottom: clamp(0.8rem, 2vw, 1.2rem);
+        color: var(--accent);
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: clamp(0.64rem, 1.1vw, 0.84rem);
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .kicker::after {
+        display: block;
+        height: 1px;
+        content: "";
+        background: currentColor;
+        transform: scaleX(0);
+        transform-origin: left;
+      }
+
+      .is-live .kicker::after {
+        animation: line-draw 780ms cubic-bezier(0.16, 1, 0.3, 1) 960ms both;
+      }
+
+      .hero-lockup {
+        display: inline-grid;
+        grid-template-columns: auto minmax(0, max-content);
+        align-items: center;
+        gap: clamp(0.72rem, 1.6vw, 1.2rem);
+        max-width: min(100%, calc(100vw - 8rem));
+      }
+
+      .brand-orbit {
+        position: relative;
+        isolation: isolate;
+        width: clamp(3.45rem, 5vw, 4.75rem);
+        aspect-ratio: 1;
+        padding: 0.2rem;
+        border: 1px solid rgba(242, 234, 219, 0.42);
+        border-radius: 50%;
+        background:
+          linear-gradient(135deg, rgba(242, 234, 219, 0.9), rgba(224, 73, 37, 0.76) 48%, rgba(242, 234, 219, 0.58)),
+          rgba(19, 17, 18, 0.72);
+        box-shadow:
+          0 1.15rem 2.2rem rgba(7, 7, 7, 0.42),
+          inset 0 1px 0 rgba(255, 255, 255, 0.5);
+        opacity: 0;
+        transform: translate3d(-0.65rem, 0.08rem, 0) scale(0.88) rotate(-8deg);
+      }
+
+      .brand-orbit::before,
+      .brand-orbit::after {
+        position: absolute;
+        inset: -0.36rem;
+        z-index: -1;
+        content: "";
+        border-radius: inherit;
+        pointer-events: none;
+      }
+
+      .brand-orbit::before {
+        border: 1px solid rgba(242, 234, 219, 0.24);
+        box-shadow: inset 0 0 0 1px rgba(224, 73, 37, 0.18);
+      }
+
+      .brand-orbit::after {
+        inset: -0.18rem;
+        border: 1px solid rgba(224, 73, 37, 0.28);
+        transform: rotate(-18deg);
+      }
+
+      .brand-icon {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border-radius: inherit;
+        background: rgba(13, 12, 14, 0.8);
+        object-fit: cover;
+      }
+
+      .is-live .brand-orbit {
+        animation: icon-cue 820ms cubic-bezier(0.16, 1, 0.3, 1) 760ms both;
+      }
+
+      .hero-name {
+        width: max-content;
+        max-width: min(100%, calc(100vw - 9rem));
+        margin: 0;
+        font-family: Impact, Haettenschweiler, "Arial Narrow Bold", "Outfit", sans-serif;
+        font-size: clamp(3.75rem, 8.4vw, 8.65rem);
+        font-weight: 900;
+        line-height: 0.82;
+        letter-spacing: 0;
+        text-transform: none;
+        white-space: nowrap;
+        text-wrap: nowrap;
+        filter: drop-shadow(0 1.2rem 2.4rem rgba(8, 9, 7, 0.62));
+      }
+
+      .hero-name span {
+        display: inline-block;
+        opacity: 0;
+        transform: translate3d(0, 0.42em, 0) rotateX(70deg) skewX(-8deg);
+        transform-origin: center bottom;
+      }
+
+      .hero-name .space {
+        width: 0.18em;
+      }
+
+      .hero-name .connector {
+        width: 0.28em;
+        transform-origin: center;
+      }
+
+      .is-live .hero-name span {
+        animation: letter-hit 720ms cubic-bezier(0.16, 1, 0.3, 1) calc(930ms + (var(--i) * 36ms)) both;
+      }
+
+      .hero-ghost {
+        position: absolute;
+        right: clamp(-4rem, -2vw, -1rem);
+        top: 45%;
+        z-index: -1;
+        color: rgba(242, 234, 219, 0.055);
+        font-family: Impact, Haettenschweiler, "Arial Narrow Bold", "Outfit", sans-serif;
+        font-size: clamp(7rem, 21vw, 20rem);
+        font-weight: 900;
+        line-height: 0.75;
+        letter-spacing: 0;
+        text-transform: none;
+        white-space: nowrap;
+        transform: translate3d(0, -50%, 0) rotate(-3deg);
+      }
+
+      .social-dock {
+        position: absolute;
+        right: clamp(1rem, 4vw, 3.5rem);
+        top: 50%;
+        display: grid;
+        gap: 0.62rem;
+        opacity: 0;
+        transform: translate3d(1.5rem, -45%, 0);
+      }
+
+      .is-live .social-dock {
+        animation: dock-arrive 760ms cubic-bezier(0.16, 1, 0.3, 1) 1260ms both;
+      }
+
+      .social-link,
+      .audio-button {
+        --mx: 0;
+        --my: 0;
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 3.15rem;
+        height: 3.15rem;
+        color: rgba(242, 234, 219, 0.9);
+        border: 1px solid rgba(242, 234, 219, 0.18);
+        background: rgba(8, 9, 7, 0.44);
+        box-shadow:
+          inset 0 1px 0 rgba(242, 234, 219, 0.12),
+          0 1rem 2.2rem rgba(8, 9, 7, 0.36);
+        clip-path: polygon(50% 0, 100% 22%, 100% 78%, 50% 100%, 0 78%, 0 22%);
+        transition:
+          color 220ms ease,
+          border-color 220ms ease,
+          background 220ms ease,
+          transform 300ms cubic-bezier(0.16, 1, 0.3, 1);
+        transform: translate3d(calc(var(--mx) * 0.44rem), calc(var(--my) * 0.44rem), 0);
+        will-change: transform;
+      }
+
+      .social-link::before,
+      .audio-button::before {
+        position: absolute;
+        inset: 0;
+        content: "";
+        opacity: 0;
+        background:
+          linear-gradient(135deg, rgba(199, 209, 90, 0.26), transparent 46%),
+          linear-gradient(180deg, rgba(242, 234, 219, 0.08), transparent);
+        transition: opacity 220ms ease;
+      }
+
+      .social-link:hover,
+      .social-link:focus-visible,
+      .audio-button:hover,
+      .audio-button:focus-visible {
+        color: #fbf7ea;
+        border-color: rgba(199, 209, 90, 0.66);
+        background: rgba(13, 14, 10, 0.72);
+        outline: none;
+      }
+
+      .social-link:hover::before,
+      .social-link:focus-visible::before,
+      .audio-button:hover::before,
+      .audio-button:focus-visible::before {
+        opacity: 1;
+      }
+
+      .social-link:active,
+      .audio-button:active {
+        transform: translate3d(calc(var(--mx) * 0.3rem), calc(var(--my) * 0.3rem + 1px), 0) scale(0.98);
+      }
+
+      .social-link svg,
+      .audio-button svg {
+        position: relative;
+        z-index: 1;
+        width: 1.24rem;
+        height: 1.24rem;
+        fill: currentColor;
+      }
+
+      .tooltip {
+        position: absolute;
+        right: calc(100% + 0.75rem);
+        top: 50%;
+        min-width: max-content;
+        padding: 0.42rem 0.58rem;
+        color: var(--ink);
+        background: var(--paper);
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 0.62rem;
+        font-weight: 700;
+        letter-spacing: 0;
+        text-transform: uppercase;
+        opacity: 0;
+        pointer-events: none;
+        transform: translate3d(0.35rem, -50%, 0);
+        transition:
+          opacity 180ms ease,
+          transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+        clip-path: polygon(0 0, calc(100% - 0.42rem) 0, 100% 50%, calc(100% - 0.42rem) 100%, 0 100%);
+      }
+
+      .social-link:hover .tooltip,
+      .social-link:focus-visible .tooltip,
+      .audio-button:hover .tooltip,
+      .audio-button:focus-visible .tooltip {
+        opacity: 1;
+        transform: translate3d(0, -50%, 0);
+      }
+
+      .audio-controls {
+        position: absolute;
+        right: clamp(1rem, 4vw, 3.5rem);
+        top: clamp(1rem, 4vw, 3.5rem);
+        z-index: 4;
+        display: grid;
+        grid-auto-flow: column;
+        gap: 0.55rem;
+        opacity: 0;
+        transform: translate3d(0.8rem, -0.8rem, 0);
+        pointer-events: none;
+      }
+
+      .is-live .audio-controls {
+        pointer-events: auto;
+        animation: settle-in 720ms cubic-bezier(0.16, 1, 0.3, 1) 1390ms both;
+      }
+
+      .audio-button {
+        width: 2.85rem;
+        height: 2.85rem;
+        cursor: pointer;
+      }
+
+      .sound-off .icon-sound-on,
+      .sound-on .icon-sound-off {
+        display: none;
+      }
+
+      .asset-status {
+        position: absolute;
+        left: clamp(1rem, 4vw, 3.5rem);
+        bottom: clamp(1rem, 4vw, 3.5rem);
+        z-index: 4;
+        max-width: min(22rem, calc(100vw - 2rem));
+        padding: 0.72rem 0.86rem;
+        color: var(--paper);
+        border: 1px solid rgba(199, 209, 90, 0.42);
+        background: rgba(8, 9, 7, 0.68);
+        box-shadow: inset 0 1px 0 rgba(242, 234, 219, 0.1);
+        clip-path: polygon(0 0, calc(100% - 0.8rem) 0, 100% 50%, calc(100% - 0.8rem) 100%, 0 100%);
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 0.68rem;
+        line-height: 1.45;
+        opacity: 0;
+        pointer-events: none;
+        transform: translate3d(-0.5rem, 0, 0);
+        transition:
+          opacity 280ms ease,
+          transform 280ms ease;
+      }
+
+      .has-asset-warning .asset-status {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+
+      .entry {
+        position: fixed;
+        inset: 0;
+        z-index: 12;
+        min-height: 100dvh;
+        overflow: hidden;
+        color: var(--paper);
+        background:
+          linear-gradient(90deg, rgba(8, 9, 7, 0.96), rgba(8, 9, 7, 0.82)),
+          repeating-linear-gradient(90deg, rgba(242, 234, 219, 0.045) 0 1px, transparent 1px 11vw),
+          var(--ink-soft);
+      }
+
+      .entry::before,
+      .entry::after {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        content: "";
+      }
+
+      .entry::before {
+        opacity: 0.72;
+        background:
+          linear-gradient(112deg, transparent 0%, rgba(199, 209, 90, 0.09) 30%, transparent 43%),
+          linear-gradient(74deg, transparent 0%, rgba(242, 234, 219, 0.07) 74%, transparent 84%),
+          linear-gradient(180deg, transparent 0%, rgba(8, 9, 7, 0.6) 100%);
+      }
+
+      .entry::after {
+        opacity: 0;
+        background: var(--paper);
+        transform: scaleX(0);
+        transform-origin: left;
+      }
+
+      .is-entering .entry::after {
+        animation: white-slice 760ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
+      }
+
+      .is-live .entry {
+        pointer-events: none;
+        animation: entry-away 1220ms cubic-bezier(0.76, 0, 0.24, 1) 150ms both;
+      }
+
+      .entry-shell {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        grid-template-columns: minmax(18rem, 0.78fr) minmax(20rem, 1.22fr);
+        gap: clamp(1.5rem, 7vw, 7.5rem);
+        align-items: center;
+        width: min(90rem, calc(100vw - clamp(2rem, 8vw, 7rem)));
+        min-height: 100dvh;
+        margin: 0 auto;
+        padding: clamp(1.5rem, 4vw, 4rem) 0;
+      }
+
+      .entry-copy {
+        align-self: center;
+        transform: translate3d(0, -1dvh, 0);
+      }
+
+      .entry-eyebrow {
+        display: inline-grid;
+        grid-template-columns: auto 3.5rem;
+        gap: 0.8rem;
+        align-items: center;
+        margin-bottom: 1rem;
+        color: var(--accent);
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: clamp(0.64rem, 1vw, 0.82rem);
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .entry-eyebrow::after {
+        height: 1px;
+        content: "";
+        background: currentColor;
+      }
+
+      .entry-title {
+        max-width: 8ch;
+        margin: 0;
+        font-family: Impact, Haettenschweiler, "Arial Narrow Bold", "Outfit", sans-serif;
+        font-size: clamp(4.7rem, 10.4vw, 10.6rem);
+        font-weight: 900;
+        line-height: 0.76;
+        letter-spacing: 0;
+        text-transform: uppercase;
+        transform: skewX(-6deg);
+      }
+
+      .entry-note {
+        max-width: 32rem;
+        margin: clamp(1rem, 2vw, 1.45rem) 0 0;
+        color: var(--paper-muted);
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: clamp(0.68rem, 1.1vw, 0.84rem);
+        line-height: 1.65;
+        letter-spacing: 0;
+        text-transform: uppercase;
+      }
+
+      .cue-deck {
+        position: relative;
+        display: grid;
+        gap: clamp(1rem, 2vw, 1.5rem);
+        align-content: center;
+        min-height: clamp(20rem, 44vw, 36rem);
+      }
+
+      .cue-reel {
+        position: absolute;
+        right: min(2vw, 1.2rem);
+        top: 0;
+        width: clamp(11rem, 24vw, 21rem);
+        aspect-ratio: 1;
+        opacity: 0.34;
+        border: 1px solid rgba(242, 234, 219, 0.12);
+        border-radius: 50%;
+        background:
+          radial-gradient(circle, transparent 0 10%, rgba(242, 234, 219, 0.16) 10.4% 11.6%, transparent 12% 32%, rgba(242, 234, 219, 0.13) 32.4% 33.5%, transparent 34%),
+          conic-gradient(from 0deg, transparent 0 10deg, rgba(242, 234, 219, 0.16) 10deg 12deg, transparent 12deg 24deg);
+        transform: rotate(calc(var(--progress) * 6.8deg));
+        transition: transform 90ms linear;
+      }
+
+      .cue-track {
+        position: relative;
+        display: grid;
+        align-items: center;
+        min-height: clamp(7.5rem, 18vw, 11rem);
+        overflow: hidden;
+        touch-action: none;
+        cursor: grab;
+        border-top: 1px solid rgba(242, 234, 219, 0.22);
+        border-bottom: 1px solid rgba(242, 234, 219, 0.22);
+        background:
+          linear-gradient(90deg, rgba(242, 234, 219, 0.07), transparent 64%),
+          rgba(242, 234, 219, 0.034);
+        clip-path: polygon(0 0, calc(100% - 1.55rem) 0, 100% 50%, calc(100% - 1.55rem) 100%, 0 100%, 1rem 50%);
+        container-type: inline-size;
+      }
+
+      .cue-track:active {
+        cursor: grabbing;
+      }
+
+      .cue-track:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 0.36rem;
+      }
+
+      .cue-track::before {
+        position: absolute;
+        inset: 0.72rem 0;
+        content: "";
+        opacity: 0.68;
+        background:
+          repeating-linear-gradient(90deg, rgba(242, 234, 219, 0.15) 0 0.55rem, transparent 0.55rem 1.18rem),
+          linear-gradient(180deg, transparent 0 41%, rgba(242, 234, 219, 0.17) 41% 59%, transparent 59% 100%);
+        mask-image: linear-gradient(90deg, transparent, rgba(255, 255, 255, 1) 8%, rgba(255, 255, 255, 1) 92%, transparent);
+      }
+
+      .cue-fill {
+        position: absolute;
+        inset: 0;
+        transform: scaleX(var(--progress-frac));
+        transform-origin: left;
+        background:
+          linear-gradient(90deg, rgba(199, 209, 90, 0.3), rgba(242, 234, 219, 0.17)),
+          repeating-linear-gradient(90deg, rgba(8, 9, 7, 0.34) 0 1px, transparent 1px 0.55rem);
+      }
+
+      .cue-copy {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0 clamp(1.05rem, 3vw, 2rem);
+        color: rgba(242, 234, 219, 0.84);
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: clamp(0.65rem, 1.2vw, 0.9rem);
+        font-weight: 700;
+        letter-spacing: 0;
+        text-transform: uppercase;
+      }
+
+      .cue-copy span:last-child {
+        color: var(--accent);
+      }
+
+      .cue-head {
+        --head-size: clamp(4.2rem, 8.6vw, 5.8rem);
+        position: absolute;
+        z-index: 2;
+        top: 50%;
+        left: 0;
+        display: grid;
+        place-items: center;
+        width: var(--head-size);
+        aspect-ratio: 1;
+        color: var(--ink);
+        border: 1px solid rgba(242, 234, 219, 0.62);
+        border-radius: 50%;
+        background:
+          radial-gradient(circle at 52% 48%, var(--ink) 0 10.5%, transparent 11.4%),
+          conic-gradient(from 30deg, var(--paper), #b8b08f, var(--accent), var(--paper));
+        box-shadow:
+          inset 0 0 0 0.46rem rgba(8, 9, 7, 0.18),
+          0 1.2rem 2.8rem rgba(8, 9, 7, 0.5);
+        transform: translate3d(calc(var(--progress-frac) * (100cqw - var(--head-size))), -50%, 0) rotate(calc(var(--progress) * 5.6deg));
+        transition: transform 90ms linear;
+      }
+
+      .cue-head::before,
+      .cue-head::after {
+        width: 40%;
+        height: 2px;
+        content: "";
+        background: rgba(8, 9, 7, 0.62);
+        grid-area: 1 / 1;
+      }
+
+      .cue-head::after {
+        transform: rotate(90deg);
+      }
+
+      .is-armed .cue-head {
+        animation: head-armed 680ms ease-in-out infinite alternate;
+      }
+
+      .gate-markers {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        gap: 0.9rem;
+        align-items: center;
+        color: var(--paper-muted);
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: clamp(0.66rem, 1vw, 0.78rem);
+        text-transform: uppercase;
+      }
+
+      .gate-line {
+        height: 1px;
+        overflow: hidden;
+        background: rgba(242, 234, 219, 0.16);
+      }
+
+      .gate-line::before {
+        display: block;
+        height: 100%;
+        content: "";
+        background: var(--accent);
+        transform: scaleX(var(--progress-frac));
+        transform-origin: left;
+      }
+
+      .gate-ready {
+        color: var(--accent);
+      }
+
+      @keyframes camera-drift {
+        0% {
+          transform: translate3d(-0.6%, -0.3%, 0) scale(1.1) rotate(-0.12deg);
+        }
+        50% {
+          transform: translate3d(0.8%, -0.8%, 0) scale(1.125) rotate(0.16deg);
+        }
+        100% {
+          transform: translate3d(-0.25%, 0.55%, 0) scale(1.105) rotate(-0.08deg);
+        }
+      }
+
+      @keyframes frame-scan {
+        0% {
+          opacity: 0;
+          transform: translate3d(-10%, 0, 0);
+        }
+        14%,
+        42% {
+          opacity: 1;
+        }
+        100% {
+          opacity: 0;
+          transform: translate3d(8%, 0, 0);
+        }
+      }
+
+      @keyframes pulse-diamond {
+        0%,
+        100% {
+          opacity: 0.55;
+          transform: scale(0.84);
+        }
+        50% {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      @keyframes hero-arrive {
+        0% {
+          opacity: 0;
+          transform: translate3d(-5vw, 1rem, 0) scale(0.97);
+          filter: blur(12px);
+        }
+        100% {
+          opacity: 1;
+          transform: translate3d(0, 0, 0) scale(1);
+          filter: blur(0);
+        }
+      }
+
+      @keyframes letter-hit {
+        0% {
+          opacity: 0;
+          transform: translate3d(0, 0.42em, 0) rotateX(70deg) skewX(-8deg);
+        }
+        72% {
+          opacity: 1;
+          transform: translate3d(0, -0.04em, 0) rotateX(-8deg) skewX(-3deg);
+        }
+        100% {
+          opacity: 1;
+          transform: translate3d(0, 0, 0) rotateX(0) skewX(-3deg);
+        }
+      }
+
+      @keyframes line-draw {
+        from {
+          transform: scaleX(0);
+        }
+        to {
+          transform: scaleX(1);
+        }
+      }
+
+      @keyframes dock-arrive {
+        0% {
+          opacity: 0;
+          transform: translate3d(1.5rem, -45%, 0);
+          filter: blur(8px);
+        }
+        100% {
+          opacity: 1;
+          transform: translate3d(0, -50%, 0);
+          filter: blur(0);
+        }
+      }
+
+      @keyframes settle-in {
+        0% {
+          opacity: 0;
+          transform: translate3d(0.8rem, -0.8rem, 0);
+          filter: blur(8px);
+        }
+        100% {
+          opacity: 1;
+          transform: translate3d(0, 0, 0);
+          filter: blur(0);
+        }
+      }
+
+      @keyframes white-slice {
+        0% {
+          opacity: 0;
+          transform: scaleX(0);
+        }
+        34% {
+          opacity: 0.92;
+          transform: scaleX(1);
+        }
+        100% {
+          opacity: 0;
+          transform: scaleX(1);
+        }
+      }
+
+      @keyframes entry-away {
+        0% {
+          opacity: 1;
+          clip-path: inset(0 0 0 0);
+          transform: scale(1);
+        }
+        100% {
+          opacity: 0;
+          clip-path: inset(0 0 100% 0);
+          transform: scale(1.045);
+        }
+      }
+
+      @keyframes head-armed {
+        from {
+          filter: saturate(1);
+        }
+        to {
+          filter: saturate(1.18) brightness(1.08);
+        }
+      }
+
+      @media (max-width: 840px) {
+        .hero {
+          display: flex;
+          flex-direction: column;
+          align-items: stretch;
+          justify-content: center;
+          gap: 1rem;
+          padding: 1rem;
+        }
+
+        .timecode {
+          top: 1rem;
+          left: 1rem;
+        }
+
+        .hero-copy {
+          width: 100%;
+          max-width: none;
+          margin-top: -5dvh;
+          padding-left: 0;
+          padding-right: 0;
+        }
+
+        .hero-name {
+          max-width: calc(100vw - 2rem);
+          font-size: clamp(2.72rem, 13.5vw, 5.7rem);
+        }
+
+        .hero-lockup {
+          gap: clamp(0.56rem, 2.4vw, 0.72rem);
+          max-width: 100%;
+        }
+
+        .brand-orbit {
+          width: clamp(2.75rem, 11vw, 3.65rem);
+          padding: 0.15rem;
+        }
+
+        .hero-ghost {
+          display: none;
+        }
+
+        .social-dock {
+          right: 1rem;
+          left: 1rem;
+          top: auto;
+          bottom: calc(1rem + env(safe-area-inset-bottom));
+          grid-auto-flow: column;
+          grid-template-columns: repeat(6, minmax(0, 1fr));
+          gap: 0.4rem;
+          transform: translate3d(0, 1.4rem, 0);
+        }
+
+        .is-live .social-dock {
+          animation-name: mobile-dock-arrive;
+        }
+
+        .social-link {
+          width: 100%;
+          height: 2.8rem;
+        }
+
+        .tooltip {
+          display: none;
+        }
+
+        .audio-controls {
+          right: 1rem;
+          top: 1rem;
+        }
+
+        .entry-shell {
+          grid-template-columns: 1fr;
+          align-content: center;
+          width: calc(100vw - 2rem);
+          gap: 2.2rem;
+          padding: 1rem 0;
+        }
+
+        .entry-title {
+          max-width: 8ch;
+          font-size: clamp(4.1rem, 21vw, 8.6rem);
+        }
+
+        .entry-note {
+          max-width: 28rem;
+        }
+
+        .cue-deck {
+          min-height: 16rem;
+        }
+
+        .cue-reel {
+          top: -3rem;
+          right: -3rem;
+          width: 12rem;
+        }
+
+        .cue-track {
+          min-height: 6.6rem;
+          clip-path: polygon(0 0, calc(100% - 1rem) 0, 100% 50%, calc(100% - 1rem) 100%, 0 100%, 0.7rem 50%);
+        }
+
+        .cue-copy {
+          padding: 0 0.95rem;
+          font-size: 0.62rem;
+        }
+      }
+
+      @media (max-width: 440px) {
+        .hero-name {
+          font-size: clamp(2.3rem, 11.6vw, 3.35rem);
+        }
+
+        .brand-orbit {
+          width: clamp(2.5rem, 10.5vw, 3.1rem);
+        }
+
+        .social-link {
+          height: 2.55rem;
+        }
+
+        .social-link svg {
+          width: 1.05rem;
+          height: 1.05rem;
+        }
+
+        .audio-button {
+          width: 2.55rem;
+          height: 2.55rem;
+        }
+      }
+
+      @keyframes mobile-dock-arrive {
+        0% {
+          opacity: 0;
+          transform: translate3d(0, 1.4rem, 0);
+          filter: blur(8px);
+        }
+        100% {
+          opacity: 1;
+          transform: translate3d(0, 0, 0);
+          filter: blur(0);
+        }
+      }
+
+      @keyframes icon-cue {
+        0% {
+          opacity: 0;
+          transform: translate3d(-0.65rem, 0.08rem, 0) scale(0.88) rotate(-8deg);
+          filter: blur(5px);
+        }
+        58% {
+          opacity: 1;
+          transform: translate3d(0.08rem, 0, 0) scale(1.04) rotate(2deg);
+          filter: blur(0);
+        }
+        100% {
+          opacity: 1;
+          transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+          filter: blur(0);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+        }
+
+        .video-shell {
+          transform: scale(1.08);
+        }
+      }
+    </style>
+  </head>
+  <body class="sound-on">
+    <main class="site-stage" aria-label="Personal landing page">
+      <div class="video-fallback" aria-hidden="true"></div>
+      <div class="video-shell" aria-hidden="true">
+        <video id="backgroundVideo" class="background-video" muted loop playsinline preload="auto">
+          <source id="videoSource" type="video/mp4" />
+        </video>
+      </div>
+      <audio id="soundtrackAudio" loop preload="auto"></audio>
+
+      <div class="asset-status" id="assetStatus" role="status">
+        Some audio/video assets did not load. Swap SITE_CONFIG media URLs for local files when needed.
+      </div>
+
+      <section class="hero">
+        <div class="timecode" aria-hidden="true">armed cut / 00:02</div>
+        <div class="hero-copy">
+          <div class="kicker">creator feed / live frame</div>
+          <div class="hero-lockup">
+            <div id="brandOrbit" class="brand-orbit" aria-hidden="true">
+              <img id="brandIcon" class="brand-icon" alt="" draggable="false" />
+            </div>
+            <h1 id="heroName" class="hero-name">NMK_Hungary</h1>
+          </div>
+          <div id="heroGhost" class="hero-ghost" aria-hidden="true">NMK_Hungary</div>
+        </div>
+        <nav id="socialDock" class="social-dock" aria-label="Social links"></nav>
+        <div class="audio-controls" aria-label="Audio controls">
+          <button id="soundToggle" class="audio-button" type="button" aria-label="Mute sound" aria-pressed="false">
+            <svg class="icon-sound-on" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9.3v5.4h4.1l5.2 4.1V5.2L8.1 9.3H4Zm12.1-1.5-1.4 1.4a4 4 0 0 1 0 5.6l1.4 1.4a6 6 0 0 0 0-8.4Zm2.7-2.7-1.4 1.4a7.8 7.8 0 0 1 0 11l1.4 1.4a9.8 9.8 0 0 0 0-13.8Z" />
+            </svg>
+            <svg class="icon-sound-off" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9.3v5.4h4.1l5.2 4.1V5.2L8.1 9.3H4Zm14.8 2.7 2.2-2.2-1.4-1.4-2.2 2.2-2.2-2.2-1.4 1.4 2.2 2.2-2.2 2.2 1.4 1.4 2.2-2.2 2.2 2.2 1.4-1.4-2.2-2.2Z" />
+            </svg>
+            <span class="tooltip">mute</span>
+          </button>
+          <button id="stopAudio" class="audio-button" type="button" aria-label="Stop audio">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 7h10v10H7V7Z" />
+            </svg>
+            <span class="tooltip">stop</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <div id="entry" class="entry" aria-label="Entry interaction">
+      <div class="entry-shell">
+        <div class="entry-copy">
+          <div class="entry-eyebrow">audio unlock deck</div>
+          <h2 class="entry-title">arm the first cut</h2>
+          <p class="entry-note">press the reel, ride the gate, release the frame into the beat</p>
+        </div>
+
+        <div class="cue-deck">
+          <div class="cue-reel" aria-hidden="true"></div>
+          <div
+            id="cueTrack"
+            class="cue-track"
+            role="slider"
+            tabindex="0"
+            aria-label="Scrub the music video reel to enter"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+          >
+            <div class="cue-fill" aria-hidden="true"></div>
+            <div class="cue-copy" aria-hidden="true">
+              <span>hold / sweep</span>
+              <span id="progressReadout">00</span>
+            </div>
+            <div class="cue-head" aria-hidden="true"></div>
+          </div>
+          <div class="gate-markers" aria-hidden="true">
+            <span>silent</span>
+            <span class="gate-line"></span>
+            <span class="gate-ready">audio live</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const SITE_CONFIG = {
+        name: "NMK_Hungary",
+        iconSrc: "assets/nmk-icon.jpg",
+        videoSrc: "https://assets.mixkit.co/videos/40623/40623-720.mp4",
+        soundtrackSrc: "https://assets.mixkit.co/music/738/738.mp3",
+        audio: {
+          videoVolume: 0.18,
+          soundtrackVolume: 0.24,
+          sfxVolume: 0.34,
+          introNeedleSrc: "https://assets.mixkit.co/active_storage/sfx/701/701-preview.mp3",
+          introScratchSrc: "https://assets.mixkit.co/active_storage/sfx/703/703-preview.mp3",
+          introWhooshSrc: "https://assets.mixkit.co/active_storage/sfx/1492/1492-preview.mp3",
+          introImpactSrc: "https://assets.mixkit.co/active_storage/sfx/488/488-preview.mp3"
+        },
+        socials: [
+          { label: "TikTok", icon: "tiktok", href: "https://www.tiktok.com/@yourhandle" },
+          { label: "Instagram", icon: "instagram", href: "https://www.instagram.com/yourhandle" },
+          { label: "YouTube", icon: "youtube", href: "https://www.youtube.com/@yourhandle" },
+          { label: "X / Twitter", icon: "x", href: "https://x.com/yourhandle" },
+          { label: "Twitch", icon: "twitch", href: "https://www.twitch.tv/yourhandle" },
+          { label: "GitHub", icon: "github", href: "https://github.com/yourhandle" }
+        ]
+      };
+
+      const iconPaths = {
+        tiktok:
+          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.3 3.2c.4 2.5 1.8 4.1 4.2 4.3v3.2a7.8 7.8 0 0 1-4.1-1.2v5.8c0 4-2.5 6.5-6.2 6.5-3.2 0-5.8-2.2-5.8-5.4 0-3.5 2.8-5.7 6.8-5.4v3.3c-1.8-.3-3.2.5-3.2 2 0 1.3 1.1 2.1 2.3 2.1 1.5 0 2.5-.9 2.5-3.1V3.2h3.5Z"/></svg>',
+        instagram:
+          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.8 2.8h8.4a5 5 0 0 1 5 5v8.4a5 5 0 0 1-5 5H7.8a5 5 0 0 1-5-5V7.8a5 5 0 0 1 5-5Zm8.3 2H7.9a3 3 0 0 0-3 3v8.4a3 3 0 0 0 3 3h8.2a3 3 0 0 0 3-3V7.8a3 3 0 0 0-3-3ZM12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8Zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm4.5-2.8a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4Z"/></svg>',
+        youtube:
+          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 7.1a3 3 0 0 0-2.1-2.1C17.5 4.5 12 4.5 12 4.5s-5.5 0-7.4.5a3 3 0 0 0-2.1 2.1C2 9 2 12 2 12s0 3 .5 4.9A3 3 0 0 0 4.6 19c1.9.5 7.4.5 7.4.5s5.5 0 7.4-.5a3 3 0 0 0 2.1-2.1C22 15 22 12 22 12s0-3-.5-4.9ZM10 15.5v-7l6 3.5-6 3.5Z"/></svg>',
+        x:
+          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.2 10.2 22 2h-3.1l-6.1 6.4L8 2H2l7.8 10.4L2 22h3.1l6.2-7.1L16.6 22H22l-7.8-11.8Zm-2 2.3-1.4-1.9L5.8 4.2h1.3l4.3 5.8 1.4 1.9 5.4 7.9h-1.3l-4.7-7.3Z"/></svg>',
+        twitch:
+          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 3h17v11.6l-4.7 4.7h-3.7L10.5 22H8v-2.7H3V7.2L4.2 3Zm2.2 2L5.7 7.7v9.4h4.5v2.3l2.3-2.3h4.4l2.6-2.6V5H6.4Zm5.3 3.1h1.9v5.1h-1.9V8.1Zm5.2 0h-1.8v5.1h1.8V8.1Z"/></svg>',
+        github:
+          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4a9.6 9.6 0 0 0-3 18.7c.5.1.7-.2.7-.5v-1.8c-2.9.6-3.5-1.2-3.5-1.2-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.6 1.1 1.6 1.1.9 1.6 2.5 1.1 3 .8.1-.7.4-1.1.7-1.4-2.3-.3-4.7-1.2-4.7-5A3.9 3.9 0 0 1 6.8 8c-.1-.3-.5-1.4.1-2.8 0 0 .9-.3 2.9 1.1a9.8 9.8 0 0 1 5.2 0c2-1.4 2.9-1.1 2.9-1.1.6 1.4.2 2.5.1 2.8a3.9 3.9 0 0 1 1 2.8c0 3.9-2.4 4.7-4.7 5 .4.3.8 1 .8 2v2.8c0 .3.2.6.8.5A9.6 9.6 0 0 0 12 2.4Z"/></svg>'
+      };
+
+      const root = document.documentElement;
+      const body = document.body;
+      const entry = document.getElementById("entry");
+      const cueTrack = document.getElementById("cueTrack");
+      const progressReadout = document.getElementById("progressReadout");
+      const video = document.getElementById("backgroundVideo");
+      const source = document.getElementById("videoSource");
+      const soundtrack = document.getElementById("soundtrackAudio");
+      const brandOrbit = document.getElementById("brandOrbit");
+      const brandIcon = document.getElementById("brandIcon");
+      const heroName = document.getElementById("heroName");
+      const heroGhost = document.getElementById("heroGhost");
+      const socialDock = document.getElementById("socialDock");
+      const soundToggle = document.getElementById("soundToggle");
+      const stopAudio = document.getElementById("stopAudio");
+      const assetStatus = document.getElementById("assetStatus");
+
+      let progress = 0;
+      let isDragging = false;
+      let didEnter = false;
+      let soundEnabled = true;
+      let snapFrame = null;
+      let lastScratchStep = -1;
+      let audioContext = null;
+      const sfx = {};
+
+      brandIcon.addEventListener("error", () => {
+        brandOrbit.hidden = true;
+        showAssetWarning();
+      }, { once: true });
+
+      if (SITE_CONFIG.iconSrc) {
+        brandIcon.src = SITE_CONFIG.iconSrc;
+      } else {
+        brandOrbit.hidden = true;
+      }
+
+      source.src = SITE_CONFIG.videoSrc;
+      soundtrack.src = SITE_CONFIG.soundtrackSrc;
+      video.volume = SITE_CONFIG.audio.videoVolume;
+      soundtrack.volume = SITE_CONFIG.audio.soundtrackVolume;
+      video.load();
+      soundtrack.load();
+
+      function clamp(value, min, max) {
+        return Math.min(Math.max(value, min), max);
+      }
+
+      function easeOutExpo(value) {
+        return value === 1 ? 1 : 1 - Math.pow(2, -10 * value);
+      }
+
+      function setProgress(value) {
+        progress = clamp(value, 0, 100);
+        root.style.setProperty("--progress", progress.toFixed(2));
+        root.style.setProperty("--progress-frac", (progress / 100).toFixed(4));
+        cueTrack.setAttribute("aria-valuenow", Math.round(progress).toString());
+        progressReadout.textContent = Math.round(progress).toString().padStart(2, "0");
+
+        const scratchStep = Math.floor(progress / 18);
+        if (isDragging && scratchStep !== lastScratchStep && progress > 8 && progress < 94) {
+          lastScratchStep = scratchStep;
+          playSfx("scratch", 0.16);
+          playSynthTick(140 + scratchStep * 24, 0.018);
+        }
+      }
+
+      function progressFromPointer(event) {
+        const rect = cueTrack.getBoundingClientRect();
+        return ((event.clientX - rect.left) / rect.width) * 100;
+      }
+
+      function animateProgressTo(target, duration = 620) {
+        if (snapFrame) {
+          cancelAnimationFrame(snapFrame);
+        }
+
+        const start = progress;
+        const delta = target - start;
+        const startTime = performance.now();
+
+        function tick(now) {
+          const elapsed = clamp((now - startTime) / duration, 0, 1);
+          setProgress(start + delta * easeOutExpo(elapsed));
+
+          if (elapsed < 1) {
+            snapFrame = requestAnimationFrame(tick);
+          } else {
+            snapFrame = null;
+          }
+        }
+
+        snapFrame = requestAnimationFrame(tick);
+      }
+
+      function buildSfx() {
+        const sources = {
+          needle: SITE_CONFIG.audio.introNeedleSrc,
+          scratch: SITE_CONFIG.audio.introScratchSrc,
+          whoosh: SITE_CONFIG.audio.introWhooshSrc,
+          impact: SITE_CONFIG.audio.introImpactSrc
+        };
+
+        Object.entries(sources).forEach(([key, src]) => {
+          const audio = new Audio(src);
+          audio.preload = "auto";
+          audio.volume = SITE_CONFIG.audio.sfxVolume;
+          audio.addEventListener("error", showAssetWarning, { once: true });
+          sfx[key] = audio;
+        });
+      }
+
+      function unlockAudio() {
+        if (!audioContext) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            audioContext = new AudioContextClass();
+          }
+        }
+
+        if (audioContext && audioContext.state === "suspended") {
+          audioContext.resume().catch(() => {});
+        }
+      }
+
+      function playSfx(key, volume = SITE_CONFIG.audio.sfxVolume) {
+        if (!soundEnabled || !sfx[key]) {
+          return;
+        }
+
+        const sound = sfx[key].cloneNode();
+        sound.volume = clamp(volume, 0, 1);
+        sound.play().catch(() => {
+          playSynthTick(key === "impact" ? 74 : 260, key === "impact" ? 0.16 : 0.05);
+        });
+      }
+
+      function playSynthTick(frequency, duration) {
+        if (!soundEnabled || !audioContext) {
+          return;
+        }
+
+        const now = audioContext.currentTime;
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        oscillator.type = "square";
+        oscillator.frequency.setValueAtTime(frequency, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.035, now + 0.006);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+        oscillator.start(now);
+        oscillator.stop(now + duration + 0.02);
+      }
+
+      function showAssetWarning() {
+        body.classList.add("has-asset-warning");
+      }
+
+      function startMedia() {
+        video.muted = !soundEnabled;
+        video.volume = soundEnabled ? SITE_CONFIG.audio.videoVolume : 0;
+        soundtrack.volume = soundEnabled ? SITE_CONFIG.audio.soundtrackVolume : 0;
+        if (soundEnabled) {
+          try {
+            soundtrack.currentTime = 0;
+          } catch (error) {
+            showAssetWarning();
+          }
+        }
+
+        const videoPromise = video.play();
+        if (videoPromise) {
+          videoPromise.catch(() => {});
+        }
+
+        if (soundEnabled) {
+          const soundtrackPromise = soundtrack.play();
+          if (soundtrackPromise) {
+            soundtrackPromise.catch(() => {});
+          }
+        }
+      }
+
+      function primeMedia() {
+        video.muted = true;
+        video.volume = 0;
+        const videoPromise = video.play();
+        if (videoPromise) {
+          videoPromise.catch(() => {});
+        }
+
+        if (!soundEnabled) {
+          return;
+        }
+
+        soundtrack.volume = 0;
+        const soundtrackPromise = soundtrack.play();
+        if (soundtrackPromise) {
+          soundtrackPromise.catch(() => {});
+        }
+      }
+
+      function completeEntry() {
+        if (didEnter) {
+          return;
+        }
+
+        didEnter = true;
+        setProgress(100);
+        body.classList.add("is-entering");
+        cueTrack.classList.remove("is-armed");
+        playSfx("whoosh", 0.34);
+        startMedia();
+
+        window.setTimeout(() => {
+          playSfx("impact", 0.24);
+          body.classList.add("is-live");
+        }, 260);
+
+        window.setTimeout(() => {
+          entry.setAttribute("hidden", "");
+        }, 1500);
+      }
+
+      function onPointerDown(event) {
+        if (didEnter) {
+          return;
+        }
+
+        unlockAudio();
+        primeMedia();
+        playSfx("needle", 0.2);
+        isDragging = true;
+        lastScratchStep = -1;
+        cueTrack.classList.add("is-armed");
+        cueTrack.setPointerCapture(event.pointerId);
+        setProgress(progressFromPointer(event));
+      }
+
+      function onPointerMove(event) {
+        if (!isDragging || didEnter) {
+          return;
+        }
+
+        setProgress(progressFromPointer(event));
+        if (progress >= 96) {
+          completeEntry();
+        }
+      }
+
+      function onPointerUp(event) {
+        if (!isDragging || didEnter) {
+          return;
+        }
+
+        isDragging = false;
+        cueTrack.classList.remove("is-armed");
+        if (cueTrack.hasPointerCapture(event.pointerId)) {
+          cueTrack.releasePointerCapture(event.pointerId);
+        }
+
+        if (progress >= 88) {
+          completeEntry();
+          return;
+        }
+
+        animateProgressTo(Math.max(progress - 30, 0), 560);
+      }
+
+      function renderName(text) {
+        document.title = text;
+        heroName.setAttribute("aria-label", text);
+        heroName.textContent = "";
+        heroGhost.textContent = text;
+
+        Array.from(text).forEach((letter, index) => {
+          const span = document.createElement("span");
+          span.style.setProperty("--i", index);
+          span.setAttribute("aria-hidden", "true");
+          span.textContent = letter === " " ? "\u00a0" : letter;
+
+          if (letter === " ") {
+            span.className = "space";
+          }
+
+          if (letter === "_") {
+            span.classList.add("connector");
+          }
+
+          heroName.appendChild(span);
+        });
+      }
+
+      function renderSocials(items) {
+        socialDock.textContent = "";
+
+        items.forEach((item) => {
+          const link = document.createElement("a");
+          link.className = "social-link";
+          link.href = item.href;
+          link.target = "_blank";
+          link.rel = "noreferrer";
+          link.setAttribute("aria-label", item.label);
+          link.innerHTML = `${iconPaths[item.icon]}<span class="tooltip">${item.label}</span>`;
+          socialDock.appendChild(link);
+        });
+      }
+
+      function updateMagneticTarget(event) {
+        const target = event.target.closest(".social-link, .audio-button");
+        if (!target) {
+          return;
+        }
+
+        const rect = target.getBoundingClientRect();
+        const mx = (event.clientX - rect.left - rect.width / 2) / rect.width;
+        const my = (event.clientY - rect.top - rect.height / 2) / rect.height;
+        target.style.setProperty("--mx", mx.toFixed(3));
+        target.style.setProperty("--my", my.toFixed(3));
+      }
+
+      function resetMagneticTarget(event) {
+        const target = event.target.closest(".social-link, .audio-button");
+        if (!target) {
+          return;
+        }
+
+        target.style.setProperty("--mx", "0");
+        target.style.setProperty("--my", "0");
+      }
+
+      function setSoundEnabled(nextValue) {
+        soundEnabled = nextValue;
+        body.classList.toggle("sound-off", !soundEnabled);
+        body.classList.toggle("sound-on", soundEnabled);
+        soundToggle.setAttribute("aria-pressed", (!soundEnabled).toString());
+        soundToggle.setAttribute("aria-label", soundEnabled ? "Mute sound" : "Resume sound");
+        soundToggle.querySelector(".tooltip").textContent = soundEnabled ? "mute" : "sound";
+
+        video.muted = !soundEnabled;
+        video.volume = soundEnabled ? SITE_CONFIG.audio.videoVolume : 0;
+        soundtrack.volume = soundEnabled ? SITE_CONFIG.audio.soundtrackVolume : 0;
+
+        if (didEnter && soundEnabled) {
+          soundtrack.play().catch(() => {});
+          video.play().catch(() => {});
+        } else {
+          soundtrack.pause();
+        }
+      }
+
+      function stopAllAudio() {
+        setSoundEnabled(false);
+        soundtrack.pause();
+        soundtrack.currentTime = 0;
+        video.muted = true;
+      }
+
+      cueTrack.addEventListener("pointerdown", onPointerDown);
+      cueTrack.addEventListener("pointermove", onPointerMove);
+      cueTrack.addEventListener("pointerup", onPointerUp);
+      cueTrack.addEventListener("pointercancel", onPointerUp);
+      cueTrack.addEventListener("keydown", (event) => {
+        if (didEnter) {
+          return;
+        }
+
+        unlockAudio();
+        primeMedia();
+
+        if (event.key === "ArrowRight" || event.key === "ArrowUp") {
+          event.preventDefault();
+          setProgress(progress + 9);
+          playSynthTick(220 + progress, 0.018);
+        }
+
+        if (event.key === "ArrowLeft" || event.key === "ArrowDown") {
+          event.preventDefault();
+          setProgress(progress - 9);
+          playSynthTick(160 + progress, 0.018);
+        }
+
+        if (event.key === "Home") {
+          event.preventDefault();
+          setProgress(0);
+        }
+
+        if (event.key === "End") {
+          event.preventDefault();
+          completeEntry();
+        }
+
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          playSfx("needle", 0.2);
+          completeEntry();
+        }
+      });
+
+      video.addEventListener("error", showAssetWarning);
+      soundtrack.addEventListener("error", showAssetWarning);
+      soundToggle.addEventListener("click", () => setSoundEnabled(!soundEnabled));
+      stopAudio.addEventListener("click", stopAllAudio);
+      socialDock.addEventListener("pointermove", updateMagneticTarget, { passive: true });
+      socialDock.addEventListener("pointerout", resetMagneticTarget);
+      document.querySelector(".audio-controls").addEventListener("pointermove", updateMagneticTarget, { passive: true });
+      document.querySelector(".audio-controls").addEventListener("pointerout", resetMagneticTarget);
+
+      buildSfx();
+      renderName(SITE_CONFIG.name);
+      renderSocials(SITE_CONFIG.socials);
+      setProgress(0);
+
+      assetStatus.textContent =
+        "Some audio/video assets did not load. Swap SITE_CONFIG videoSrc, soundtrackSrc, or intro SFX URLs for local files when needed.";
+    </script>
+  </body>
+</html>
